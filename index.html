@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palabras de Navidad tranquilas</title>
+<meta name="description" content="Juego educativo tranquilo de Navidad: pronombres personales, palabras monosémicas y polisémicas, y diptongo e hiato.">
+<style>
+  :root{
+    --fondo:#eef4f7; --tarjeta:#ffffff; --texto:#213845; --atenuado:#5b7382;
+    --borde:#cfdee7; --verde:#2f7d6d; --verde-suave:#e2f1ec;
+    --ciruela:#8e4585; --ciruela-suave:#f6e8f4; --azul:#2b6cb0; --azul-suave:#e3eef9;
+    --ambar-suave:#fdf3d8; --acierto:#e4f3e7; --acierto-borde:#4c9a5f;
+    --radio:20px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:auto}
+  body{
+    margin:0; background:var(--fondo); color:var(--texto);
+    font-family:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:20px; line-height:1.5; letter-spacing:.01em;
+  }
+  main{max-width:48rem;margin:0 auto;padding:1rem 1rem 3rem}
+  header.barra{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:.5rem 0 1rem}
+  .pastilla{background:#fff;border:2px solid var(--borde);border-radius:999px;padding:.35rem 1rem;font-weight:700}
+  button{font:inherit;cursor:pointer}
+  button:focus-visible,a:focus-visible{outline:4px solid #f2b544;outline-offset:3px}
+  .btn{
+    min-height:3.5rem;border-radius:16px;border:2px solid var(--borde);
+    background:#fff;color:var(--texto);padding:.7rem 1.2rem;font-weight:700;
+  }
+  .btn:disabled{opacity:.45;cursor:default}
+  .btn-principal{color:#fff;border-color:transparent}
+  h1{font-size:2.1rem;line-height:1.2;margin:.4rem 0 .5rem;font-weight:800}
+  h2{font-size:1.7rem;line-height:1.25;margin:.3rem 0 .6rem;font-weight:800}
+  .subtitulo{color:var(--atenuado);margin:0 0 1.4rem;font-size:1.15rem}
+  .mundos{display:grid;gap:1rem}
+  .mundo{
+    display:flex;align-items:center;gap:1rem;text-align:left;width:100%;
+    background:var(--tarjeta);border:3px solid var(--borde);border-radius:var(--radio);
+    padding:1.1rem 1.2rem;min-height:6.5rem;
+  }
+  .mundo .icono{font-size:2.6rem;background:var(--fondo);border-radius:16px;padding:.45rem .7rem;line-height:1}
+  .mundo .nombre{font-size:1.45rem;font-weight:800;display:block}
+  .mundo .frase{color:var(--atenuado);display:block}
+  .mundo .flecha{margin-left:auto;font-size:1.6rem}
+  .mundo-pronombres{border-color:var(--verde)} .mundo-pronombres .nombre{color:var(--verde)} .mundo-pronombres .icono{background:var(--verde-suave)}
+  .mundo-significados{border-color:var(--ciruela)} .mundo-significados .nombre{color:var(--ciruela)} .mundo-significados .icono{background:var(--ciruela-suave)}
+  .mundo-diptongos{border-color:var(--azul)} .mundo-diptongos .nombre{color:var(--azul)} .mundo-diptongos .icono{background:var(--azul-suave)}
+  .pie{color:var(--atenuado);margin-top:1.4rem}
+  .tarjeta{background:var(--tarjeta);border:2px solid var(--borde);border-radius:var(--radio);padding:1.4rem}
+  .pictograma{font-size:3.6rem;line-height:1.1;text-align:center;margin:.4rem 0}
+  .puntos{display:flex;gap:.5rem;justify-content:center;margin:1rem 0}
+  .punto{width:.9rem;height:.9rem;border-radius:50%;background:var(--borde)}
+  .punto.activo{background:var(--verde)}
+  .ejemplo{background:var(--fondo);border-radius:14px;padding:1rem;font-weight:700;text-align:center;font-size:1.2rem}
+  .acciones{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.2rem}
+  .acciones .btn{flex:1 1 10rem}
+  .progreso{color:var(--atenuado);font-weight:700;margin:.2rem 0 .6rem}
+  .segmentos{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem;margin-bottom:1.1rem}
+  .segmento{height:.65rem;border-radius:999px;background:var(--borde)}
+  .segmento.hecho{background:var(--verde)}
+  .enunciado{font-size:1.45rem;font-weight:800;margin:.2rem 0 .8rem}
+  .texto-pregunta{background:var(--fondo);border-radius:14px;padding:1rem;font-weight:800;font-size:1.35rem;text-align:center;margin:0 0 1rem}
+  .opciones{display:grid;gap:.8rem;margin-top:1rem}
+  .opcion{
+    min-height:4.2rem;border-radius:16px;border:3px solid var(--borde);background:#fff;
+    color:var(--texto);padding:.8rem 1rem;font-size:1.2rem;font-weight:700;text-align:left;
+  }
+  .opcion.correcta{background:var(--acierto);border-color:var(--acierto-borde)}
+  .opcion.fallada{opacity:.5}
+  .mensaje{border-radius:14px;padding:1rem;margin-top:1rem;font-size:1.1rem}
+  .mensaje-pista{background:var(--ambar-suave)}
+  .mensaje-acierto{background:var(--acierto)}
+  .estrellas{font-size:2.4rem;letter-spacing:.25rem;text-align:center;margin:.6rem 0}
+  .centrado{text-align:center}
+  .oculto{display:none !important}
+  @media (prefers-color-scheme:dark){
+    :root{--fondo:#12202b;--tarjeta:#1c3040;--texto:#eef6fa;--atenuado:#a8c2d1;--borde:#33505f;
+      --verde-suave:#173a33;--ciruela-suave:#3a2740;--azul-suave:#1d3550;
+      --ambar-suave:#3d341c;--acierto:#1d3a28}
+    .pastilla,.btn,.mundo,.opcion{background:var(--tarjeta)}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
+</style>
+</head>
+<body>
+<main>
+  <header class="barra">
+    <span class="pastilla" id="pastilla-estrellas">⭐ 0</span>
+    <button class="btn oculto" id="btn-inicio" type="button">🏠 Inicio</button>
+  </header>
+
+  <!-- Inicio -->
+  <section id="vista-inicio" aria-labelledby="titulo-inicio">
+    <div class="pictograma" aria-hidden="true">🎄</div>
+    <h1 id="titulo-inicio" class="centrado">Palabras de Navidad tranquilas</h1>
+    <p class="subtitulo centrado">Elige un mundo. Sin prisa y sin reloj: puedes pensar todo lo que necesites.</p>
+    <div class="mundos" id="lista-mundos"></div>
+    <p class="pie centrado">En cada mundo primero puedes <strong>aprender</strong> con ejemplos y después <strong>jugar</strong> a 8 preguntas.</p>
+  </section>
+
+  <!-- Repaso -->
+  <section id="vista-aprender" class="oculto" aria-labelledby="titulo-aprender">
+    <h2 id="titulo-aprender">📖 Aprender</h2>
+    <div class="puntos" id="puntos-aprender" aria-hidden="true"></div>
+    <article class="tarjeta">
+      <div class="pictograma" id="aprender-icono" aria-hidden="true"></div>
+      <h2 id="aprender-titulo"></h2>
+      <p id="aprender-cuerpo"></p>
+      <p class="ejemplo" id="aprender-ejemplo"></p>
+      <div class="acciones">
+        <button class="btn" id="btn-escuchar-aprender" type="button">🔊 Escuchar</button>
+      </div>
+    </article>
+    <div class="acciones">
+      <button class="btn" id="btn-anterior" type="button">⬅️ Anterior</button>
+      <button class="btn btn-principal" id="btn-siguiente" type="button">Siguiente ➡️</button>
+    </div>
+    <div class="acciones">
+      <button class="btn" id="btn-saltar" type="button">Ir a jugar sin repasar</button>
+    </div>
+  </section>
+
+  <!-- Jugar -->
+  <section id="vista-jugar" class="oculto" aria-labelledby="titulo-jugar">
+    <h2 id="titulo-jugar">🎲 Jugar</h2>
+    <p class="progreso" id="progreso"></p>
+    <div class="segmentos" id="segmentos" aria-hidden="true"></div>
+    <article class="tarjeta">
+      <div class="pictograma" id="pregunta-icono" aria-hidden="true"></div>
+      <p class="enunciado" id="pregunta-enunciado"></p>
+      <p class="texto-pregunta" id="pregunta-texto"></p>
+      <div class="acciones">
+        <button class="btn" id="btn-escuchar" type="button">🔊 Escuchar</button>
+        <button class="btn" id="btn-pista" type="button">💡 Pista</button>
+      </div>
+      <div class="opciones" id="opciones"></div>
+      <div aria-live="polite">
+        <p class="mensaje mensaje-pista oculto" id="mensaje-pista"></p>
+        <p class="mensaje mensaje-acierto oculto" id="mensaje-acierto"></p>
+      </div>
+      <div class="acciones">
+        <button class="btn btn-principal oculto" id="btn-siguiente-pregunta" type="button">Siguiente pregunta ➡️</button>
+      </div>
+    </article>
+    <div class="acciones">
+      <button class="btn" id="btn-salir" type="button">Salir de la ronda</button>
+    </div>
+  </section>
+
+  <!-- Final -->
+  <section id="vista-final" class="oculto centrado" aria-labelledby="titulo-final">
+    <div class="pictograma" aria-hidden="true">🏆</div>
+    <h2 id="titulo-final">¡Ronda terminada!</h2>
+    <p id="final-mundo"></p>
+    <p class="estrellas" id="final-estrellas" aria-hidden="true"></p>
+    <p id="final-cuenta"></p>
+    <p id="final-mensaje"></p>
+    <div class="acciones">
+      <button class="btn btn-principal" id="btn-otra-ronda" type="button">🎲 Jugar otra ronda</button>
+      <button class="btn" id="btn-volver" type="button">🏠 Elegir otro mundo</button>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+
+const MUNDOS = [
+  {
+    id: "pronombres",
+    nombre: "Pronombres personales",
+    frase: "Yo, tú, él, ella, nosotros…",
+    icono: "🙋",
+    color: "#2f7d6d",
+    aprender: [
+      { icono: "🔁", titulo: "¿Qué es un pronombre?",
+        cuerpo: "Un pronombre sustituye al nombre de una persona. Así no repetimos el nombre todo el rato.",
+        ejemplo: "María pone la estrella. → Ella pone la estrella." },
+      { icono: "🧍", titulo: "Una sola persona",
+        cuerpo: "Yo soy quien habla. Tú eres quien escucha. Él es un chico o un hombre. Ella es una chica o una mujer.",
+        ejemplo: "yo · tú · él · ella" },
+      { icono: "👨‍👩‍👧‍👦", titulo: "Varias personas",
+        cuerpo: "Nosotros y nosotras somos un grupo conmigo dentro. Vosotros y vosotras sois el grupo que escucha. Ellos y ellas son otro grupo.",
+        ejemplo: "nosotros · vosotros · ellos" },
+      { icono: "🔎", titulo: "La pista del verbo",
+        cuerpo: "El verbo te ayuda: yo cuelgo, tú cuelgas, él cuelga, nosotros colgamos, vosotros colgáis, ellos cuelgan.",
+        ejemplo: "___ colgamos las bolas → Nosotros colgamos las bolas" },
+      { icono: "🤝", titulo: "Con respeto: usted",
+        cuerpo: "Para hablar con respeto a una persona mayor decimos usted. Para varias personas, ustedes.",
+        ejemplo: "¿Usted quiere un trozo de turrón?" }
+    ],
+    preguntas: [
+      { icono:"🎄", enunciado:"Completa la frase", texto:"___ cuelgo las bolas en el árbol.", opciones:["Yo","Tú","Ellos"], correcta:0, explicacion:"Yo cuelgo: quien habla soy yo.", pista:"El verbo es «cuelgo». ¿Quién dice «cuelgo»?" },
+      { icono:"🎁", enunciado:"Completa la frase", texto:"___ tienes un regalo debajo del árbol.", opciones:["Yo","Tú","Nosotros"], correcta:1, explicacion:"Tú tienes: hablo contigo.", pista:"El verbo es «tienes»." },
+      { icono:"⭐", enunciado:"Cambia el nombre por un pronombre", texto:"María pone la estrella en el árbol.", opciones:["Él","Ella","Yo"], correcta:1, explicacion:"María es una chica: ella.", pista:"María es una chica." },
+      { icono:"🔔", enunciado:"Cambia el nombre por un pronombre", texto:"Pablo toca la campana.", opciones:["Ella","Él","Tú"], correcta:1, explicacion:"Pablo es un chico: él.", pista:"Pablo es un chico." },
+      { icono:"❄️", enunciado:"Completa la frase", texto:"___ hacemos un muñeco de nieve juntos.", opciones:["Nosotros","Yo","Él"], correcta:0, explicacion:"Nosotros hacemos: somos un grupo conmigo.", pista:"El verbo es «hacemos», de varias personas." },
+      { icono:"🎲", enunciado:"Completa la frase", texto:"___ jugáis a un juego en Navidad.", opciones:["Nosotros","Vosotros","Ella"], correcta:1, explicacion:"Vosotros jugáis: sois el grupo que escucha.", pista:"El verbo termina en «-áis»." },
+      { icono:"👦👦", enunciado:"Cambia los nombres por un pronombre", texto:"Lucas y Hugo escriben la carta a los Reyes.", opciones:["Él","Ellos","Nosotros"], correcta:1, explicacion:"Lucas y Hugo son varios chicos: ellos.", pista:"Son dos chicos." },
+      { icono:"👧👧", enunciado:"Cambia los nombres por un pronombre", texto:"Lucía y Carmen decoran el árbol.", opciones:["Ellas","Ella","Vosotras"], correcta:0, explicacion:"Lucía y Carmen son varias chicas: ellas.", pista:"Son dos chicas y no están hablando conmigo." },
+      { icono:"🍪", enunciado:"Completa la frase", texto:"___ como galletas de Navidad.", opciones:["Tú","Yo","Ella"], correcta:1, explicacion:"Yo como: quien habla soy yo.", pista:"El verbo es «como»." },
+      { icono:"🦌", enunciado:"Completa la frase", texto:"___ dibuja un reno. (un chico)", opciones:["Él","Ella","Yo"], correcta:0, explicacion:"Es un chico: él dibuja un reno.", pista:"La pista dice «un chico»." },
+      { icono:"🎤", enunciado:"Completa la frase", texto:"___ canta un villancico. (una chica)", opciones:["Él","Ella","Tú"], correcta:1, explicacion:"Es una chica: ella canta.", pista:"La pista dice «una chica»." },
+      { icono:"🧍", enunciado:"¿Qué pronombre es de una sola persona?", texto:"Elige el de una sola persona", opciones:["Nosotros","Ellos","Tú"], correcta:2, explicacion:"Tú es una sola persona. Los otros son grupos.", pista:"Busca el que no es un grupo." },
+      { icono:"👨‍👩‍👧‍👦", enunciado:"¿Qué pronombre es de varias personas?", texto:"Elige el de varias personas", opciones:["Yo","Nosotros","Él"], correcta:1, explicacion:"Nosotros es un grupo de personas.", pista:"Busca el grupo." },
+      { icono:"👴", enunciado:"Completa con respeto", texto:"A un señor mayor: «¿___ quiere sentarse junto al árbol?»", opciones:["Tú","Usted","Yo"], correcta:1, explicacion:"Con respeto decimos usted.", pista:"Es una persona mayor y hablamos con respeto." },
+      { icono:"✉️", enunciado:"Completa la frase", texto:"Mi hermana y yo ___ la carta a Papá Noel.", opciones:["escribimos","escribo","escribís"], correcta:0, explicacion:"Mi hermana y yo somos nosotros: escribimos.", pista:"«Mi hermana y yo» es como decir «nosotros»." },
+      { icono:"⛄", enunciado:"Completa la frase", texto:"___ hacen bolas de nieve. (varios niños)", opciones:["Él","Ellos","Yo"], correcta:1, explicacion:"Son varios niños: ellos hacen bolas de nieve.", pista:"El verbo es «hacen», de varias personas." },
+      { icono:"🎅", enunciado:"Completa la frase", texto:"___ preparas galletas para Papá Noel.", opciones:["Yo","Tú","Ellas"], correcta:1, explicacion:"Tú preparas: hablo contigo.", pista:"El verbo es «preparas»." },
+      { icono:"🍰", enunciado:"Completa la frase", texto:"___ comemos turrón en Navidad.", opciones:["Nosotros","Yo","Ella"], correcta:0, explicacion:"Nosotros comemos: somos un grupo.", pista:"El verbo es «comemos»." },
+      { icono:"👵👴", enunciado:"Completa con respeto a varias personas", texto:"A dos personas mayores: «¿___ quieren chocolate caliente?»", opciones:["Vosotros","Ustedes","Nosotros"], correcta:1, explicacion:"Con respeto a varias personas decimos ustedes.", pista:"Son personas mayores y hablamos con respeto." },
+      { icono:"🌟", enunciado:"Completa la frase", texto:"___ cuelgan luces en la ventana. (varias niñas)", opciones:["Ellas","Ella","Nosotras"], correcta:0, explicacion:"Son varias niñas: ellas cuelgan luces.", pista:"El verbo es «cuelgan», de varias personas." }
+    ]
+  },
+  {
+    id: "significados",
+    nombre: "Un significado o varios",
+    frase: "Palabras monosémicas y polisémicas",
+    icono: "🪑🏦",
+    color: "#8e4585",
+    aprender: [
+      { icono: "1️⃣", titulo: "Monosémica: un significado",
+        cuerpo: "Mono significa uno. Una palabra monosémica tiene un solo significado.",
+        ejemplo: "🎄 árbol de Navidad → solo es el árbol que decoramos" },
+      { icono: "🔢", titulo: "Polisémica: varios significados",
+        cuerpo: "Poli significa muchos. Una palabra polisémica tiene varios significados.",
+        ejemplo: "estrella → ⭐ la del cielo · 🎤 una persona famosa" },
+      { icono: "✉️🃏", titulo: "Más palabras con varios significados",
+        cuerpo: "La palabra carta puede ser la que enviamos a los Reyes o un naipe para jugar. La palabra corona puede ser la de Navidad o la de un rey.",
+        ejemplo: "carta ✉️🃏 · corona 👑🎄" },
+      { icono: "💬", titulo: "La frase te da la pista",
+        cuerpo: "Para saber qué significa una palabra polisémica, lee la frase entera. La frase te dice cuál es.",
+        ejemplo: "«Escribo la carta a los Reyes» → ✉️ es el mensaje" },
+      { icono: "🧠", titulo: "Truco para recordarlo",
+        cuerpo: "Mono = uno, como un monociclo tiene una rueda. Poli = muchos.",
+        ejemplo: "monosémica = 1 significado · polisémica = varios" }
+    ],
+    preguntas: [
+      { icono:"⭐", enunciado:"¿Qué significa «estrella» en esta frase?", texto:"La estrella brilla en lo alto del árbol.", opciones:["⭐ Un adorno con forma de estrella","🎤 Una persona famosa","💡 Una bombilla"], correcta:0, explicacion:"En el árbol ponemos un adorno con forma de estrella.", pista:"Está en lo alto del árbol de Navidad." },
+      { icono:"🎤", enunciado:"¿Qué significa «estrella» en esta frase?", texto:"Esa cantante de villancicos es una estrella.", opciones:["⭐ Una luz en el cielo","🎤 Una persona famosa","🌙 La Luna"], correcta:1, explicacion:"Una cantante estrella es una persona famosa.", pista:"Habla de una cantante." },
+      { icono:"⭐🎤", enunciado:"La palabra «estrella» es…", texto:"estrella", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:1, explicacion:"Estrella es la del cielo y también una persona famosa: es polisémica.", pista:"Recuerda los dos dibujos: ⭐ y 🎤." },
+      { icono:"✉️", enunciado:"¿Qué significa «carta» en esta frase?", texto:"Escribo la carta a los Reyes Magos.", opciones:["✉️ Un mensaje en un sobre","🃏 Un naipe para jugar","🍽️ La lista de comidas"], correcta:0, explicacion:"La carta a los Reyes es un mensaje que se envía.", pista:"Se la escribimos a los Reyes." },
+      { icono:"🃏", enunciado:"¿Qué significa «carta» en esta frase?", texto:"Juego con una carta de corazones.", opciones:["✉️ Un mensaje en un sobre","🃏 Un naipe para jugar","❤️ Un corazón"], correcta:1, explicacion:"La carta de corazones es un naipe.", pista:"Es para jugar y tiene corazones." },
+      { icono:"✉️🃏", enunciado:"La palabra «carta» es…", texto:"carta", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:1, explicacion:"Carta puede ser un mensaje o un naipe: es polisémica.", pista:"Recuerda ✉️ y 🃏." },
+      { icono:"🎄", enunciado:"La palabra «turrón» es…", texto:"turrón", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:0, explicacion:"Turrón solo significa el dulce típico de Navidad.", pista:"¿Conoces otro significado de turrón? No hay." },
+      { icono:"🔔", enunciado:"La palabra «campana» es…", texto:"campana", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:0, explicacion:"Campana solo significa el instrumento que suena al golpearlo.", pista:"¿Tiene otro significado? No." },
+      { icono:"👑", enunciado:"¿Qué significa «corona» en esta frase?", texto:"Colgamos una corona de Navidad en la puerta.", opciones:["🎄 Un adorno redondo de Navidad","👑 La corona de un rey","🦷 Una parte de un diente"], correcta:0, explicacion:"La corona de la puerta es un adorno redondo de Navidad.", pista:"Se cuelga en la puerta en Navidad." },
+      { icono:"👑", enunciado:"¿Qué significa «corona» en esta frase?", texto:"El rey lleva una corona de oro.", opciones:["🎄 Un adorno redondo de Navidad","👑 La corona de un rey","🌿 Una planta"], correcta:1, explicacion:"La corona del rey es la que lleva en la cabeza.", pista:"La lleva el rey." },
+      { icono:"🎄👑", enunciado:"La palabra «corona» es…", texto:"corona", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:1, explicacion:"Corona puede ser el adorno de Navidad o la del rey: es polisémica.", pista:"Recuerda 🎄 y 👑." },
+      { icono:"🕯️", enunciado:"¿Qué significa «vela» en esta frase?", texto:"Encendemos una vela en la mesa de Navidad.", opciones:["🕯️ Una vela de cera que da luz","⛵ La tela de un barco","🌙 La Luna"], correcta:0, explicacion:"La vela de la mesa es de cera y da luz.", pista:"Se enciende y da luz." },
+      { icono:"⛵", enunciado:"¿Qué significa «vela» en esta frase?", texto:"El barco avanza con la vela blanca.", opciones:["🕯️ Una vela de cera que da luz","⛵ La tela de un barco","🏠 Una casa"], correcta:1, explicacion:"La vela del barco es la tela que empuja el viento.", pista:"Es del barco y es blanca." },
+      { icono:"🕯️⛵", enunciado:"La palabra «vela» es…", texto:"vela", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:1, explicacion:"Vela puede ser de cera o la tela de un barco: es polisémica.", pista:"Recuerda 🕯️ y ⛵." },
+      { icono:"❄️", enunciado:"La palabra «nieve» es…", texto:"nieve", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:0, explicacion:"Nieve solo significa el agua helada que cae en copos.", pista:"¿Tiene otro significado? No." },
+      { icono:"🎁", enunciado:"La palabra «regalo» es…", texto:"regalo", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:0, explicacion:"Regalo solo significa lo que damos a otra persona como obsequio.", pista:"¿Tiene otro significado? No." },
+      { icono:"🔴", enunciado:"¿Qué significa «bola» en esta frase?", texto:"Cuelgo una bola roja en el árbol.", opciones:["🎄 Un adorno redondo del árbol","⚽ Una pelota para jugar","🌍 El planeta Tierra"], correcta:0, explicacion:"La bola del árbol es un adorno redondo.", pista:"Se cuelga en el árbol de Navidad." },
+      { icono:"⚽", enunciado:"¿Qué significa «bola» en esta frase?", texto:"Los niños juegan con una bola en el parque.", opciones:["🎄 Un adorno redondo del árbol","⚽ Una pelota para jugar","🍞 Un pan redondo"], correcta:1, explicacion:"La bola del parque es una pelota para jugar.", pista:"Sirve para jugar en el parque." },
+      { icono:"🎄⚽", enunciado:"La palabra «bola» es…", texto:"bola", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:1, explicacion:"Bola puede ser el adorno del árbol o una pelota: es polisémica.", pista:"Recuerda 🎄 y ⚽." },
+      { icono:"🦌", enunciado:"La palabra «reno» es…", texto:"reno", opciones:["Monosémica: un significado","Polisémica: varios significados"], correcta:0, explicacion:"Reno solo significa el animal de cuernos que tira del trineo.", pista:"¿Tiene otro significado? No." }
+    ]
+  },
+  {
+    id: "diptongos",
+    nombre: "Diptongo e hiato",
+    frase: "Vocales juntas o separadas",
+    icono: "🚪🌊",
+    color: "#2b6cb0",
+    aprender: [
+      { icono: "🔤", titulo: "Vocales fuertes y débiles",
+        cuerpo: "Las vocales fuertes son a, e, o. Las vocales débiles son i, u.",
+        ejemplo: "Fuertes: a e o · Débiles: i u" },
+      { icono: "🤝", titulo: "Diptongo: vocales juntas",
+        cuerpo: "Hay diptongo cuando dos vocales van juntas en la misma sílaba. Pasa con fuerte + débil, débil + fuerte o débil + débil.",
+        ejemplo: "nieve → nie-ve (ie juntas)" },
+      { icono: "↔️", titulo: "Hiato: vocales separadas",
+        cuerpo: "Hay hiato cuando dos vocales fuertes se separan en sílabas distintas.",
+        ejemplo: "teatro → te-a-tro (e y a separadas)" },
+      { icono: "✏️", titulo: "Hiato con tilde en la débil",
+        cuerpo: "Si la vocal débil lleva tilde, también se separa. Es un hiato.",
+        ejemplo: "día → dí-a · frío → frí-o" },
+      { icono: "👣", titulo: "Truco paso a paso",
+        cuerpo: "1. Busca las dos vocales seguidas. 2. Mira si son fuertes o débiles. 3. Juntas en una sílaba: diptongo. Separadas: hiato.",
+        ejemplo: "cielo → cie-lo: diptongo · león → le-ón: hiato" }
+    ],
+    preguntas: [
+      { icono:"❄️", enunciado:"¿Diptongo o hiato?", texto:"nieve", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Nieve se separa nie-ve: la i y la e van juntas.", pista:"Separa: nie-ve." },
+      { icono:"❄️", enunciado:"¿Cómo se separa en sílabas?", texto:"nieve", opciones:["nie-ve","ni-e-ve","niev-e"], correcta:0, explicacion:"La i y la e forman diptongo: nie-ve.", pista:"La i y la e van juntas." },
+      { icono:"📅", enunciado:"¿Diptongo o hiato?", texto:"día", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Día se separa dí-a: la í lleva tilde y se separa.", pista:"La í lleva tilde." },
+      { icono:"📅", enunciado:"¿Cómo se separa en sílabas?", texto:"día", opciones:["día (una sílaba)","dí-a","di-á"], correcta:1, explicacion:"La í con tilde se separa de la a: dí-a.", pista:"Fíjate en la tilde de la í." },
+      { icono:"🌌", enunciado:"¿Diptongo o hiato?", texto:"cielo", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Cielo se separa cie-lo: la i y la e van juntas.", pista:"Separa: cie-lo." },
+      { icono:"🥶", enunciado:"¿Diptongo o hiato?", texto:"frío", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Frío se separa frí-o: la í lleva tilde y se separa.", pista:"La í es débil pero lleva tilde." },
+      { icono:"🥶", enunciado:"¿Cómo se separa en sílabas?", texto:"frío", opciones:["frío (una sílaba)","frí-o","fri-ó"], correcta:1, explicacion:"La í con tilde se separa de la o: frí-o.", pista:"Fíjate en la tilde de la í." },
+      { icono:"🚪", enunciado:"¿Diptongo o hiato?", texto:"puerta", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Puerta se separa puer-ta: la u y la e van juntas.", pista:"Separa: puer-ta." },
+      { icono:"🦁", enunciado:"¿Diptongo o hiato?", texto:"león", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"León se separa le-ón: e y o son fuertes y se separan.", pista:"La e y la o son vocales fuertes." },
+      { icono:"🏙️", enunciado:"¿Diptongo o hiato?", texto:"ciudad", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Ciudad se separa ciu-dad: la i y la u, débiles, van juntas.", pista:"La i y la u son las dos débiles." },
+      { icono:"😊", enunciado:"¿Diptongo o hiato?", texto:"alegría", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Alegría se separa a-le-grí-a: la í lleva tilde y se separa.", pista:"La í lleva tilde." },
+      { icono:"🔥", enunciado:"¿Diptongo o hiato?", texto:"fuego", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Fuego se separa fue-go: la u y la e van juntas.", pista:"Separa: fue-go." },
+      { icono:"🎭", enunciado:"¿Diptongo o hiato?", texto:"teatro", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Teatro se separa te-a-tro: e y a son fuertes y se separan.", pista:"La e y la a son vocales fuertes." },
+      { icono:"🌧️", enunciado:"¿Diptongo o hiato?", texto:"lluvia", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Lluvia se separa llu-via: la i y la a van juntas.", pista:"Separa: llu-via." },
+      { icono:"🧳", enunciado:"¿Diptongo o hiato?", texto:"baúl", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Baúl se separa ba-úl: la ú lleva tilde y se separa.", pista:"La ú lleva tilde." },
+      { icono:"💨", enunciado:"¿Diptongo o hiato?", texto:"viento", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Viento se separa vien-to: la i y la e van juntas.", pista:"Separa: vien-to." },
+      { icono:"🌽", enunciado:"¿Diptongo o hiato?", texto:"maíz", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:1, explicacion:"Maíz se separa ma-íz: la í lleva tilde y se separa.", pista:"La í lleva tilde." },
+      { icono:"🌍", enunciado:"¿Diptongo o hiato?", texto:"tierra", opciones:["Diptongo: vocales juntas","Hiato: vocales separadas"], correcta:0, explicacion:"Tierra se separa tie-rra: la i y la e van juntas.", pista:"Separa: tie-rra." },
+      { icono:"🔤", enunciado:"¿Qué vocales son fuertes?", texto:"Elige las vocales fuertes", opciones:["a, e, o","i, u","a, i"], correcta:0, explicacion:"Las vocales fuertes son a, e, o.", pista:"Son tres vocales." },
+      { icono:"🔤", enunciado:"¿Qué vocales son débiles?", texto:"Elige las vocales débiles", opciones:["a, e, o","i, u","e, u"], correcta:1, explicacion:"Las vocales débiles son i, u.", pista:"Son dos vocales." }
+    ]
+  }
+];
+
+const $ = (id) => document.getElementById(id);
+let mundoActual = null;
+let pasoAprender = 0;
+let ronda = [];
+let indice = 0;
+let estrellasRonda = 0;
+let estrellasTotal = 0;
+let primerIntento = true;
+let respondida = false;
+
+function mezclar(lista) {
+  const copia = lista.slice();
+  for (let i = copia.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copia[i], copia[j]] = [copia[j], copia[i]];
+  }
+  return copia;
+}
+
+function mostrar(vista) {
+  ["inicio", "aprender", "jugar", "final"].forEach((nombre) => {
+    $("vista-" + nombre).classList.toggle("oculto", nombre !== vista);
+  });
+  $("btn-inicio").classList.toggle("oculto", vista === "inicio");
+  $("pastilla-estrellas").classList.toggle("oculto", vista !== "inicio");
+  window.scrollTo(0, 0);
+}
+
+function hablar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  window.speechSynthesis.cancel();
+  const frase = new SpeechSynthesisUtterance(texto.replace(/___/g, "…"));
+  frase.lang = "es-ES";
+  frase.rate = 0.88;
+  window.speechSynthesis.speak(frase);
+}
+
+function pintarInicio() {
+  $("pastilla-estrellas").textContent = "⭐ " + estrellasTotal;
+  const lista = $("lista-mundos");
+  lista.innerHTML = "";
+  MUNDOS.forEach((mundo) => {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "mundo mundo-" + mundo.id;
+    boton.innerHTML =
+      '<span class="icono" aria-hidden="true">' + mundo.icono + "</span>" +
+      '<span><span class="nombre">' + mundo.nombre + '</span>' +
+      '<span class="frase">' + mundo.frase + "</span></span>" +
+      '<span class="flecha" aria-hidden="true">➡️</span>';
+    boton.addEventListener("click", () => abrirMundo(mundo));
+    lista.appendChild(boton);
+  });
+  mostrar("inicio");
+}
+
+function abrirMundo(mundo) {
+  mundoActual = mundo;
+  pasoAprender = 0;
+  pintarAprender();
+  mostrar("aprender");
+}
+
+function pintarAprender() {
+  const tarjeta = mundoActual.aprender[pasoAprender];
+  $("titulo-aprender").textContent = "📖 Aprender · " + mundoActual.nombre;
+  $("aprender-icono").textContent = tarjeta.icono;
+  $("aprender-titulo").textContent = tarjeta.titulo;
+  $("aprender-cuerpo").textContent = tarjeta.cuerpo;
+  $("aprender-ejemplo").textContent = tarjeta.ejemplo;
+  const puntos = $("puntos-aprender");
+  puntos.innerHTML = "";
+  mundoActual.aprender.forEach((_, i) => {
+    const punto = document.createElement("span");
+    punto.className = "punto" + (i === pasoAprender ? " activo" : "");
+    puntos.appendChild(punto);
+  });
+  $("btn-anterior").disabled = pasoAprender === 0;
+  const ultimo = pasoAprender === mundoActual.aprender.length - 1;
+  const siguiente = $("btn-siguiente");
+  siguiente.textContent = ultimo ? "🎲 ¡A jugar!" : "Siguiente ➡️";
+  siguiente.style.background = mundoActual.color;
+}
+
+function empezarRonda() {
+  ronda = mezclar(mundoActual.preguntas).slice(0, 8);
+  indice = 0;
+  estrellasRonda = 0;
+  pintarPregunta();
+  mostrar("jugar");
+}
+
+function pintarPregunta() {
+  const pregunta = ronda[indice];
+  primerIntento = true;
+  respondida = false;
+  $("titulo-jugar").textContent = "🎲 " + mundoActual.nombre;
+  $("progreso").textContent = "Pregunta " + (indice + 1) + " de 8 · ⭐ " + estrellasRonda;
+  const segmentos = $("segmentos");
+  segmentos.innerHTML = "";
+  for (let i = 0; i < 8; i++) {
+    const segmento = document.createElement("span");
+    segmento.className = "segmento" + (i < indice ? " hecho" : "");
+    segmentos.appendChild(segmento);
+  }
+  $("pregunta-icono").textContent = pregunta.icono;
+  $("pregunta-enunciado").textContent = pregunta.enunciado;
+  $("pregunta-texto").textContent = pregunta.texto;
+  $("mensaje-pista").classList.add("oculto");
+  $("mensaje-acierto").classList.add("oculto");
+  $("btn-siguiente-pregunta").classList.add("oculto");
+  $("btn-siguiente-pregunta").style.background = mundoActual.color;
+
+  const opciones = mezclar(pregunta.opciones.map((texto, i) => ({ texto, esCorrecta: i === pregunta.correcta })));
+  const caja = $("opciones");
+  caja.innerHTML = "";
+  opciones.forEach((opcion) => {
+    const boton = document.createElement("button");
+    boton.type = "button";
+    boton.className = "opcion";
+    boton.textContent = opcion.texto;
+    boton.addEventListener("click", () => responder(boton, opcion, pregunta));
+    caja.appendChild(boton);
+  });
+}
+
+function responder(boton, opcion, pregunta) {
+  if (respondida || boton.disabled) return;
+  if (opcion.esCorrecta) {
+    respondida = true;
+    boton.classList.add("correcta");
+    boton.textContent = "✅ " + opcion.texto;
+    document.querySelectorAll(".opcion").forEach((b) => { b.disabled = true; });
+    let mensaje;
+    if (primerIntento) {
+      estrellasRonda += 1;
+      estrellasTotal += 1;
+      mensaje = "🎉 ¡Muy bien! Has ganado una estrella ⭐";
+    } else {
+      mensaje = "🎉 ¡Muy bien! Lo has conseguido.";
+    }
+    const caja = $("mensaje-acierto");
+    caja.textContent = mensaje + " " + pregunta.explicacion;
+    caja.classList.remove("oculto");
+    $("mensaje-pista").classList.add("oculto");
+    $("progreso").textContent = "Pregunta " + (indice + 1) + " de 8 · ⭐ " + estrellasRonda;
+    const siguiente = $("btn-siguiente-pregunta");
+    siguiente.textContent = indice === 7 ? "Terminar la ronda 🏁" : "Siguiente pregunta ➡️";
+    siguiente.classList.remove("oculto");
+    siguiente.focus();
+  } else {
+    primerIntento = false;
+    boton.disabled = true;
+    boton.classList.add("fallada");
+    boton.textContent = opcion.texto + " · prueba otra";
+    const caja = $("mensaje-pista");
+    caja.textContent = "Casi. No pasa nada: piensa otra vez y prueba con otra respuesta. 💪 Pista: " + pregunta.pista;
+    caja.classList.remove("oculto");
+  }
+}
+
+function pintarFinal() {
+  $("final-mundo").textContent = "En " + mundoActual.nombre + " has ganado";
+  let estrellas = "";
+  for (let i = 0; i < 8; i++) estrellas += i < estrellasRonda ? "⭐" : "☆";
+  $("final-estrellas").textContent = estrellas;
+  $("final-cuenta").textContent = estrellasRonda + " de 8 estrellas";
+  $("final-mensaje").textContent =
+    estrellasRonda === 8 ? "¡Perfecto! Todas a la primera. 🎉" :
+    estrellasRonda >= 5 ? "¡Muy buen trabajo! 🎉" :
+    "Buen esfuerzo. Cada ronda aprendes un poco más. 💪";
+  $("btn-otra-ronda").style.background = mundoActual.color;
+  mostrar("final");
+}
+
+$("btn-inicio").addEventListener("click", pintarInicio);
+$("btn-anterior").addEventListener("click", () => { if (pasoAprender > 0) { pasoAprender -= 1; pintarAprender(); } });
+$("btn-siguiente").addEventListener("click", () => {
+  if (pasoAprender < mundoActual.aprender.length - 1) { pasoAprender += 1; pintarAprender(); }
+  else empezarRonda();
+});
+$("btn-saltar").addEventListener("click", empezarRonda);
+$("btn-escuchar-aprender").addEventListener("click", () => {
+  const tarjeta = mundoActual.aprender[pasoAprender];
+  hablar(tarjeta.titulo + ". " + tarjeta.cuerpo + " " + tarjeta.ejemplo);
+});
+$("btn-escuchar").addEventListener("click", () => {
+  const pregunta = ronda[indice];
+  hablar(pregunta.enunciado + ". " + pregunta.texto);
+});
+$("btn-pista").addEventListener("click", () => {
+  const caja = $("mensaje-pista");
+  caja.textContent = "💡 " + ronda[indice].pista;
+  caja.classList.remove("oculto");
+});
+$("btn-siguiente-pregunta").addEventListener("click", () => {
+  if (indice < 7) { indice += 1; pintarPregunta(); }
+  else pintarFinal();
+});
+$("btn-salir").addEventListener("click", pintarInicio);
+$("btn-otra-ronda").addEventListener("click", empezarRonda);
+$("btn-volver").addEventListener("click", pintarInicio);
+
+pintarInicio();
+</script>
+</body>
+</html>
